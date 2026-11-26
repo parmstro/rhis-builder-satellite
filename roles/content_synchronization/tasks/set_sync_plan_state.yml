@@ -17,7 +17,12 @@
 # keep the list of sync plans that we disabled 
 # so that we can re-enable them after the content activity is complete
 
-- name: "Determing if we are reverting the sync plan state"
+
+- name: "Set the reverting fact default to false"
+  ansible.builtin.set_fact:
+    reverting: "false"
+
+- name: "Determine if we are reverting the sync plan state"
   when: sync_plans_to_change is defined and sync_plans_to_change | length > 0
   ansible.builtin.set_fact:
     reverting: "true"
@@ -59,7 +64,7 @@
   loop_control:
     loop_var: sync_plan
 
-- name: "Determing if we reverted, clean up"
+- name: "Determine if we reverted, clean up"
   when: reverting | bool | default(false)
   ansible.builtin.set_fact:
     reverting: "false"
