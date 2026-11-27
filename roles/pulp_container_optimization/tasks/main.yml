@@ -4,7 +4,13 @@
   when:
     - pulp_container_bypass_optimization
     - pulp_container_optimization_action == 'install'
-  ansible.builtin.include_tasks: install.yml
+  ansible.builtin.include_tasks:
+    file: install.yml
+    apply:
+      tags:
+        - tags_satellite_post
+        - tags_satellite_before_sync
+        - tags_pulp_optimization
   vars:
     ansible_python_interpreter: "{{ pulp_container_optimization_python_interpreter }}"
   tags:
@@ -15,7 +21,13 @@
 - name: "Rollback pulp_container bypass optimization"
   when:
     - pulp_container_optimization_action == 'rollback'
-  ansible.builtin.include_tasks: rollback.yml
+  ansible.builtin.include_tasks:
+    file: rollback.yml
+    apply:
+      tags:
+        - tags_satellite_post
+        - tags_pulp_optimization
+        - tags_pulp_optimization_rollback
   vars:
     ansible_python_interpreter: "{{ pulp_container_optimization_python_interpreter }}"
   tags:
