@@ -1,0 +1,27 @@
+---
+# Test data for webhooks role
+# Usage: ansible-playbook run_role.yml -e role_name=webhooks \
+#        -e vars_path=testdata/test_webhooks.yml \
+#        -e vault_path=<path_to_vault>
+#
+# Verify:
+#   - Satellite UI > Administer > Webhooks shows the new webhook
+#   - Webhook is enabled and targets the correct URL
+#   - Event is set to actions.katello.repository.sync_succeeded
+#   - Trigger a manual repo sync and confirm the webhook fires (check EDA activation history)
+#   - Run again to verify idempotency
+
+satellite_validate_certs: true
+
+satellite_webhooks:
+  - name: "Test_EDA_RepoSync"
+    target_url: "http://localhost:5000/endpoint"
+    http_method: "POST"
+    http_content_type: "application/json"
+    event: "actions.katello.repository.sync_succeeded"
+    enabled: false
+    verify_ssl: false
+    organizations:
+      - "Default Organization"
+    locations:
+      - "Default Location"

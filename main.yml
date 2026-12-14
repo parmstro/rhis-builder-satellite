@@ -433,6 +433,14 @@
         - tags_provisioning_config
         - tags_pxe_defaults
 
+    - name: "Configure webhooks"
+      ansible.builtin.import_role:
+        name: webhooks
+      tags:
+        - tags_post_sync
+        - tags_post_publication
+        - tags_webhooks
+
     - name: "Perform final Satellite configuration"
       ansible.builtin.import_role:
         name: satellite_final

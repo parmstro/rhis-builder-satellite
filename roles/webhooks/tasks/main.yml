@@ -1,0 +1,14 @@
+---
+# Configure Satellite webhooks
+
+- name: "Ensure webhooks are configured"
+  when: satellite_webhooks is defined and (satellite_webhooks | length) > 0
+  ansible.builtin.include_tasks: "ensure_webhook.yml"
+  loop: "{{ satellite_webhooks }}"
+  loop_control:
+    loop_var: satellite_webhook
+  no_log: true
+  tags:
+    - tags_post_sync
+    - tags_post_publication
+    - tags_webhooks

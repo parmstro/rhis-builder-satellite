@@ -1,0 +1,25 @@
+---
+# Create or update a Satellite webhook
+
+- name: "Ensure webhook {{ satellite_webhook.name }}"
+  redhat.satellite.webhook:
+    username: "{{ satellite_username | default(omit) }}"
+    password: "{{ satellite_password | default(omit) }}"
+    use_gssapi: "{{ satellite_use_gssapi | default(omit) }}"
+    server_url: "{{ satellite_url }}"
+    validate_certs: "{{ satellite_validate_certs }}"
+    name: "{{ satellite_webhook.name }}"
+    target_url: "{{ satellite_webhook.target_url }}"
+    http_method: "{{ satellite_webhook.http_method | default('POST') }}"
+    http_content_type: "{{ satellite_webhook.http_content_type | default('application/json') }}"
+    event: "{{ satellite_webhook.event }}"
+    webhook_template: "{{ satellite_webhook.webhook_template | default(omit) }}"
+    enabled: "{{ satellite_webhook.enabled | default(true) }}"
+    verify_ssl: "{{ satellite_webhook.verify_ssl | default(true) }}"
+    ssl_ca_certs: "{{ satellite_webhook.ssl_ca_certs | default(omit) }}"
+    webhook_username: "{{ satellite_webhook.webhook_username | default(omit) }}"
+    webhook_password: "{{ satellite_webhook.webhook_password | default(omit) }}"
+    http_headers: "{{ satellite_webhook.http_headers | default(omit) }}"
+    organizations: "{{ satellite_webhook.organizations | default(omit) }}"
+    locations: "{{ satellite_webhook.locations | default(omit) }}"
+    state: "{{ satellite_webhook.state | default('present') }}"
