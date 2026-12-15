@@ -1,0 +1,24 @@
+---
+# Test data for webhook_templates role
+# Usage: ansible-playbook run_role.yml -e role_name=webhook_templates \
+#        -e vars_path=testdata/test_webhook_templates.yml \
+#        -e vault_path=<path_to_vault>
+#
+# The template_file must be an absolute path or resolvable from the playbook.
+# In production, inventory_dir resolves this automatically.
+# For testing, provide the path to the inventory templates directory.
+#
+# Verify:
+#   - Satellite UI > Administer > Webhook Templates shows the new template
+#   - Template content renders valid JSON when previewed
+#   - Run again to verify idempotency (update path)
+
+satellite_validate_certs: true
+
+satellite_webhook_templates:
+  - name: "EDA Repo Sync JSON"
+    template_file: "{{ inventory_dir | default('../rhis-builder-inventory/inventory_template') }}/templates/eda_repo_sync.erb"
+    organizations:
+      - "Default Organization"
+    locations:
+      - "Default Location"

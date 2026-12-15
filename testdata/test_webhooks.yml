@@ -19,6 +19,7 @@ satellite_webhooks:
     http_method: "POST"
     http_content_type: "application/json"
     event: "actions.katello.repository.sync_succeeded"
+    webhook_template: "EDA Repo Sync JSON"
     enabled: false
     verify_ssl: false
     organizations:

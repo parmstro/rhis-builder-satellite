@@ -1,0 +1,12 @@
+---
+
+- name: "Create webhook templates"
+  ansible.builtin.include_tasks: "ensure_webhook_template.yml"
+  loop: "{{ satellite_webhook_templates }}"
+  loop_control:
+    loop_var: satellite_webhook_template
+  no_log: true
+  tags:
+    - tags_post_sync
+    - tags_post_publication
+    - tags_webhook_templates

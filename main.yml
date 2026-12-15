@@ -433,6 +433,14 @@
         - tags_provisioning_config
         - tags_pxe_defaults
 
+    - name: "Configure webhook templates"
+      ansible.builtin.import_role:
+        name: webhook_templates
+      tags:
+        - tags_post_sync
+        - tags_post_publication
+        - tags_webhook_templates
+
     - name: "Configure webhooks"
       ansible.builtin.import_role:
         name: webhooks

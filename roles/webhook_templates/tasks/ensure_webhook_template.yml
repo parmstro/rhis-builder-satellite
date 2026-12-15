@@ -1,0 +1,63 @@
+---
+# Create or update a Satellite webhook template via the API
+
+- name: "Load template content from file"
+  ansible.builtin.set_fact:
+    _webhook_template_content: "{{ lookup('file', satellite_webhook_template.template_file) }}"
+
+- name: "Check if webhook template {{ satellite_webhook_template.name }} exists"
+  ansible.builtin.uri:
+    url: "{{ satellite_url }}/api/v2/webhook_templates?search=name%3D%22{{ satellite_webhook_template.name | urlencode }}%22"
+    method: GET
+    url_username: "{{ satellite_username | default(omit) }}"
+    url_password: "{{ satellite_password | default(omit) }}"
+    use_gssapi: "{{ satellite_use_gssapi | default(omit) }}"
+    force_basic_auth: true
+    validate_certs: "{{ satellite_validate_certs }}"
+    headers:
+      Accept: "application/json"
+  register: webhook_template_check
+
+- name: "Create webhook template {{ satellite_webhook_template.name }}"
+  when: webhook_template_check.json.total == 0
+  ansible.builtin.uri:
+    url: "{{ satellite_url }}/api/v2/webhook_templates"
+    method: POST
+    url_username: "{{ satellite_username | default(omit) }}"
+    url_password: "{{ satellite_password | default(omit) }}"
+    use_gssapi: "{{ satellite_use_gssapi | default(omit) }}"
+    force_basic_auth: true
+    validate_certs: "{{ satellite_validate_certs }}"
+    headers:
+      Content-Type: "application/json"
+    body_format: json
+    body:
+      webhook_template:
+        name: "{{ satellite_webhook_template.name }}"
+        template: "{{ _webhook_template_content }}"
+        snippet: false
+        organizations: "{{ satellite_webhook_template.organizations | default(omit) }}"
+        locations: "{{ satellite_webhook_template.locations | default(omit) }}"
+    status_code: [200, 201]
+  register: webhook_template_create_result
+
+- name: "Update webhook template {{ satellite_webhook_template.name }}"
+  when: webhook_template_check.json.total > 0
+  ansible.builtin.uri:
+    url: "{{ satellite_url }}/api/v2/webhook_templates/{{ webhook_template_check.json.results[0].id }}"
+    method: PUT
+    url_username: "{{ satellite_username | default(omit) }}"
+    url_password: "{{ satellite_password | default(omit) }}"
+    use_gssapi: "{{ satellite_use_gssapi | default(omit) }}"
+    force_basic_auth: true
+    validate_certs: "{{ satellite_validate_certs }}"
+    headers:
+      Content-Type: "application/json"
+    body_format: json
+    body:
+      webhook_template:
+        template: "{{ _webhook_template_content }}"
+        organizations: "{{ satellite_webhook_template.organizations | default(omit) }}"
+        locations: "{{ satellite_webhook_template.locations | default(omit) }}"
+    status_code: [200]
+  register: webhook_template_update_result
