@@ -1,11 +1,54 @@
 ---
 # Create or update a Satellite webhook template via the API
+# Accepts organizations/locations by name and resolves to IDs
+# for API compatibility, keeping the inventory schema consistent
+# with redhat.satellite collection module conventions.
 
 - name: "Load template content from file"
   ansible.builtin.set_fact:
     _webhook_template_content: "{{ lookup('file', satellite_webhook_template.template_file) }}"
 
-- name: "Check if webhook template {{ satellite_webhook_template.name }} exists"
+- name: "Resolve organization IDs for {{ satellite_webhook_template.name }}"
+  when: satellite_webhook_template.organizations is defined
+  ansible.builtin.uri:
+    url: "{{ satellite_url }}/api/v2/organizations?search=name%3D%22{{ item | urlencode }}%22"
+    method: GET
+    url_username: "{{ satellite_username | default(omit) }}"
+    url_password: "{{ satellite_password | default(omit) }}"
+    use_gssapi: "{{ satellite_use_gssapi | default(omit) }}"
+    force_basic_auth: true
+    validate_certs: "{{ satellite_validate_certs }}"
+    headers:
+      Accept: "application/json"
+  loop: "{{ satellite_webhook_template.organizations }}"
+  register: _org_lookups
+
+- name: "Build organization ID list"
+  ansible.builtin.set_fact:
+    _webhook_template_org_ids: "{{ _org_lookups.results | map(attribute='json') | map(attribute='results') | map('first') | map(attribute='id') | list }}"
+  when: satellite_webhook_template.organizations is defined
+
+- name: "Resolve location IDs for {{ satellite_webhook_template.name }}"
+  when: satellite_webhook_template.locations is defined
+  ansible.builtin.uri:
+    url: "{{ satellite_url }}/api/v2/locations?search=name%3D%22{{ item | urlencode }}%22"
+    method: GET
+    url_username: "{{ satellite_username | default(omit) }}"
+    url_password: "{{ satellite_password | default(omit) }}"
+    use_gssapi: "{{ satellite_use_gssapi | default(omit) }}"
+    force_basic_auth: true
+    validate_certs: "{{ satellite_validate_certs }}"
+    headers:
+      Accept: "application/json"
+  loop: "{{ satellite_webhook_template.locations }}"
+  register: _loc_lookups
+
+- name: "Build location ID list"
+  ansible.builtin.set_fact:
+    _webhook_template_loc_ids: "{{ _loc_lookups.results | map(attribute='json') | map(attribute='results') | map('first') | map(attribute='id') | list }}"
+  when: satellite_webhook_template.locations is defined
+
+- name: "Check if webhook template exists - {{ satellite_webhook_template.name }}"
   ansible.builtin.uri:
     url: "{{ satellite_url }}/api/v2/webhook_templates?search=name%3D%22{{ satellite_webhook_template.name | urlencode }}%22"
     method: GET
@@ -19,7 +62,7 @@
   register: webhook_template_check
 
 - name: "Create webhook template {{ satellite_webhook_template.name }}"
-  when: webhook_template_check.json.total == 0
+  when: webhook_template_check.json.subtotal == 0
   ansible.builtin.uri:
     url: "{{ satellite_url }}/api/v2/webhook_templates"
     method: POST
@@ -36,13 +79,13 @@
         name: "{{ satellite_webhook_template.name }}"
         template: "{{ _webhook_template_content }}"
         snippet: false
-        organizations: "{{ satellite_webhook_template.organizations | default(omit) }}"
-        locations: "{{ satellite_webhook_template.locations | default(omit) }}"
+        organization_ids: "{{ _webhook_template_org_ids | default(omit) }}"
+        location_ids: "{{ _webhook_template_loc_ids | default(omit) }}"
     status_code: [200, 201]
   register: webhook_template_create_result
 
 - name: "Update webhook template {{ satellite_webhook_template.name }}"
-  when: webhook_template_check.json.total > 0
+  when: webhook_template_check.json.subtotal > 0
   ansible.builtin.uri:
     url: "{{ satellite_url }}/api/v2/webhook_templates/{{ webhook_template_check.json.results[0].id }}"
     method: PUT
@@ -57,7 +100,7 @@
     body:
       webhook_template:
         template: "{{ _webhook_template_content }}"
-        organizations: "{{ satellite_webhook_template.organizations | default(omit) }}"
-        locations: "{{ satellite_webhook_template.locations | default(omit) }}"
+        organization_ids: "{{ _webhook_template_org_ids | default(omit) }}"
+        location_ids: "{{ _webhook_template_loc_ids | default(omit) }}"
     status_code: [200]
   register: webhook_template_update_result
