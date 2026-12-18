@@ -83,6 +83,7 @@
         location_ids: "{{ _webhook_template_loc_ids | default(omit) }}"
     status_code: [200, 201]
   register: webhook_template_create_result
+  changed_when: webhook_template_create_result.status == 201
 
 - name: "Update webhook template {{ satellite_webhook_template.name }}"
   when: webhook_template_check.json.subtotal > 0
@@ -104,3 +105,4 @@
         location_ids: "{{ _webhook_template_loc_ids | default(omit) }}"
     status_code: [200]
   register: webhook_template_update_result
+  changed_when: webhook_template_check.json.results[0].template != _webhook_template_content
